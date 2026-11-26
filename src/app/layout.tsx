@@ -16,10 +16,58 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://next-mdx-blog.vercel.app"),
+  // ── Core ──────────────────────────────────────────────────────────────────
+  // IMPORTANT: Replace this with your real production domain once deployed.
+  // Next.js uses metadataBase to resolve relative OG image URLs.
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://spilledcode.vercel.app"
+  ),
   alternates: { canonical: "/" },
   title: { default: "Byron Mandela", template: "%s | Byron Mandela" },
-  description: "Engineer and writer.",
+  description:
+    "Software dev and writer. Building products, shipping code, and sharing ideas",
+  keywords: ["Byron Mandela", "software engineer", "portfolio", "writing", "spilledcode"],
+
+  // ── Open Graph (Facebook, LinkedIn, iMessage, Slack, etc.) ────────────────
+  // The opengraph-image.png placed at app/opengraph-image.png is automatically
+  // picked up by Next.js as the OG image for the root route. The fields below
+  // supply the title, description, and site name shown in link previews.
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: "Byron Mandela",
+    title: "Byron Mandela",
+    description:
+      "Software dev and writer. Building products, shipping code, and sharing ideas",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Byron Mandela — engineer and writer",
+      },
+    ],
+  },
+
+  // ── Twitter / X Card ──────────────────────────────────────────────────────
+  // "summary_large_image" renders the banner-style card with a big image.
+  // The twitter-image.png at app/twitter-image.png is also auto-picked-up,
+  // but we include the explicit fields so the description appears correctly.
+  twitter: {
+    card: "summary_large_image",
+    title: "Byron Mandela",
+    description:
+      "Software dev and writer. Building products, shipping code, and sharing ideas",
+    images: ["/twitter-image.png"],
+  },
+
+  // ── Robots ────────────────────────────────────────────────────────────────
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
 };
 
 export default async function RootLayout({

@@ -1,10 +1,31 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { urlFor } from "@/sanity/lib/image";
 import { ALL_POSTS_QUERY } from "@/sanity/lib/queries";
-import { sanityFetch } from "@/sanity/lib/live"
+import { sanityFetch } from "@/sanity/lib/live";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: "Writing",
+  description:
+    "Notes on engineering, models, and building things — by Byron Mandela.",
+  alternates: { canonical: "/writing" },
+  openGraph: {
+    type: "website",
+    title: "Writing | Byron Mandela",
+    description:
+      "Notes on engineering, models, and building things — by Byron Mandela.",
+    url: "/writing",
+  },
+  twitter: {
+    card: "summary",
+    title: "Writing | Byron Mandela",
+    description:
+      "Notes on engineering, models, and building things — by Byron Mandela.",
+  },
+};
 
 export default async function WritingPage() {
   const posts_data = await sanityFetch({ query : ALL_POSTS_QUERY });

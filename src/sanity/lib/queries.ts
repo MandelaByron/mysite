@@ -26,7 +26,9 @@ export const POST_QUERY = defineQuery(`
     _id,
     title,
     slug,
+    tagline,
     publishedAt,
+    mainImage,
     body[]{
       ...,
       markDefs[]{

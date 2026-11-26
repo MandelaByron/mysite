@@ -4,9 +4,70 @@ import { PortableText } from "@portabletext/react";
 import { urlFor } from "@/sanity/lib/image";
 import { POST_QUERY, SETTINGS_QUERY } from "@/sanity/lib/queries";
 import { portableTextComponents } from "@/sanity/lib/portable-text";
-import { sanityFetch } from "@/sanity/lib/live"
+import { sanityFetch } from "@/sanity/lib/live";
+import type { Metadata } from "next";
+import { client } from "@/sanity/lib/client";
 
 export const revalidate = 60;
+
+// ── Per-post Open Graph / Twitter metadata ───────────────────────────────────
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+
+  // Use the plain client here (not sanityFetch/live) — metadata generation
+  // runs at build/revalidation time and doesn't need real-time updates.
+  const [post, settings] = await Promise.all([
+    client.fetch(POST_QUERY, { slug }),
+    client.fetch(SETTINGS_QUERY),
+  ]);
+
+  if (!post) return {};
+
+  const siteName = settings?.name ?? "Byron Mandela";
+  const title = post.title;
+  const description = post.tagline ?? `Read "${post.title}" by ${siteName}.`;
+
+  // Build a 1200×630 OG image URL from the post's mainImage (if set)
+  const ogImageUrl = post.mainImage
+    ? urlFor(post.mainImage)?.width(1200).height(630).fit("crop").url()
+    : undefined;
+
+  const ogImages = ogImageUrl
+    ? [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: (post.mainImage?.alt as string | undefined) ?? title,
+        },
+      ]
+    : undefined;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/posts/${slug}` },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      url: `/posts/${slug}`,
+      siteName,
+      publishedTime: post.publishedAt ?? undefined,
+      images: ogImages,
+    },
+    twitter: {
+      card: ogImageUrl ? "summary_large_image" : "summary",
+      title,
+      description,
+      images: ogImageUrl ? [ogImageUrl] : undefined,
+    },
+  };
+}
 
 export default async function PostPage({
   params,
